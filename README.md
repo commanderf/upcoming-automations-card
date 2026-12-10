@@ -52,10 +52,10 @@ The card reads four helpers. Have your shutdown/startup automations write them:
 
 | Helper | Written on |
 |---|---|
-| `input_datetime.ha_letzter_stopp` | `homeassistant` / `shutdown` |
-| `input_datetime.ha_letzter_start` | `event` / `homeassistant_started` |
-| `input_datetime.sonnenaufgang_beim_stopp` | `sun.sun.next_rising` at shutdown |
-| `input_datetime.sonnenuntergang_beim_stopp` | `sun.sun.next_setting` at shutdown |
+| `input_datetime.ha_last_stop` | `homeassistant` / `shutdown` |
+| `input_datetime.ha_last_start` | `event` / `homeassistant_started` |
+| `input_datetime.sunrise_at_stop` | `sun.sun.next_rising` at shutdown |
+| `input_datetime.sunset_at_stop` | `sun.sun.next_setting` at shutdown |
 
 Example for the shutdown automation:
 
@@ -63,13 +63,13 @@ Example for the shutdown automation:
 actions:
   - parallel:
       - action: input_datetime.set_datetime
-        target: { entity_id: input_datetime.ha_letzter_stopp }
+        target: { entity_id: input_datetime.ha_last_stop }
         data: { timestamp: "{{ now().timestamp() }}" }
       - action: input_datetime.set_datetime
-        target: { entity_id: input_datetime.sonnenaufgang_beim_stopp }
+        target: { entity_id: input_datetime.sunrise_at_stop }
         data: { timestamp: "{{ as_timestamp(state_attr('sun.sun', 'next_rising'), 0) }}" }
       - action: input_datetime.set_datetime
-        target: { entity_id: input_datetime.sonnenuntergang_beim_stopp }
+        target: { entity_id: input_datetime.sunset_at_stop }
         data: { timestamp: "{{ as_timestamp(state_attr('sun.sun', 'next_setting'), 0) }}" }
 ```
 
@@ -78,7 +78,7 @@ and for the startup automation:
 ```yaml
 actions:
   - action: input_datetime.set_datetime
-    target: { entity_id: input_datetime.ha_letzter_start }
+    target: { entity_id: input_datetime.ha_last_start }
     data: { timestamp: "{{ now().timestamp() }}" }
 ```
 
@@ -99,6 +99,63 @@ The helper IDs can be changed with `missed_stop_entity`, `missed_start_entity`, 
 ## Requirements
 
 Home Assistant 2026.12 or newer for reading automation configs (`automation/config`); older versions fall back to `config/automation/config/<id>`.
+
+## Deutsch
+
+Kurzfassung für den deutschsprachigen Einsatz.
+
+**Was sie macht:** Zeigt in einer Lovelace-Karte, welche Automationen in den nächsten N Minuten fällig werden – und nach einem Neustart, welche während der Ausfallzeit fällig gewesen wären, jeweils mit **Ausführen**-Button. Gedacht für die Frage „Kann ich Home Assistant jetzt neu starten?".
+
+**Installation:** Über den Badge oben als Custom Repository hinzufügen (Kategorie Dashboard) oder die Datei `upcoming-automations-card.js` nach `/config/www/community/upcoming-automations-card/` kopieren und als Ressource (Typ JavaScript-Modul) eintragen. Danach den Browser neu laden.
+
+**Verwendung:**
+
+```yaml
+type: custom:upcoming-automations-card
+minutes: 30
+```
+
+Alle Optionen lassen sich im grafischen Editor der Karte ändern.
+
+**Wichtigste Optionen:** `minutes` (Zeitfenster, Standard 30), `max_rows` (5), `warn_minutes` (Hervorhebung ab 5), `hide_recurring` (Intervall-Automationen ausblenden, Standard an), `show_missed` (verpasste Automationen anzeigen, Standard an), `missed_max_hours` (Ausfallzeit-Deckel, 6), `exclude` (nie anzeigen), `show_footer`.
+
+**Verpasste Automationen:** Dafür schreiben zwei Automationen vier Helfer:
+
+| Helfer | Geschrieben beim |
+|---|---|
+| `input_datetime.ha_last_stop` | geordneter Stop (`homeassistant` / `shutdown`) |
+| `input_datetime.ha_last_start` | vollständiger Start (`event` / `homeassistant_started`) |
+| `input_datetime.sunrise_at_stop` | `sun.sun.next_rising` beim Stop |
+| `input_datetime.sunset_at_stop` | `sun.sun.next_setting` beim Stop |
+
+Beispiel für die Stop-Automation:
+
+```yaml
+actions:
+  - parallel:
+      - action: input_datetime.set_datetime
+        target: { entity_id: input_datetime.ha_last_stop }
+        data: { timestamp: "{{ now().timestamp() }}" }
+      - action: input_datetime.set_datetime
+        target: { entity_id: input_datetime.sunrise_at_stop }
+        data: { timestamp: "{{ as_timestamp(state_attr('sun.sun', 'next_rising'), 0) }}" }
+      - action: input_datetime.set_datetime
+        target: { entity_id: input_datetime.sunset_at_stop }
+        data: { timestamp: "{{ as_timestamp(state_attr('sun.sun', 'next_setting'), 0) }}" }
+```
+
+und für die Start-Automation:
+
+```yaml
+actions:
+  - action: input_datetime.set_datetime
+    target: { entity_id: input_datetime.ha_last_start }
+    data: { timestamp: "{{ now().timestamp() }}" }
+```
+
+Andere Helfer lassen sich über `missed_stop_entity`, `missed_start_entity`, `missed_sunrise_entity` und `missed_sunset_entity` einstellen.
+
+**Grenzen:** Nur `time`-, `sun`- und `time_pattern`-Trigger; Bedingungen werden nicht geprüft; Blueprint-Automationen erscheinen nicht; Intervall-Automationen werden nie als verpasst angeboten; ohne geordneten Stop (z. B. Stromausfall) gibt es kein Ausfallfenster. Die Config-API verlangt einen Admin-Benutzer.
 
 ## Development
 

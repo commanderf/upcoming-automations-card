@@ -348,10 +348,10 @@ console.log("Verpasste Automationen (show_missed)");
   card.setConfig({ minutes: 30 });
   card._hass = {
     states: {
-      "input_datetime.ha_letzter_stopp": { state: "2026-12-10 20:00:00" },
-      "input_datetime.ha_letzter_start": { state: "2026-12-10 22:30:00" },
-      "input_datetime.sonnenaufgang_beim_stopp": { state: "2026-12-11 07:30:00" },
-      "input_datetime.sonnenuntergang_beim_stopp": { state: "2026-12-10 21:00:00" },
+      "input_datetime.ha_last_stop": { state: "2026-12-10 20:00:00" },
+      "input_datetime.ha_last_start": { state: "2026-12-10 22:30:00" },
+      "input_datetime.sunrise_at_stop": { state: "2026-12-11 07:30:00" },
+      "input_datetime.sunset_at_stop": { state: "2026-12-10 21:00:00" },
     },
   };
   card._items = [{ entityId: "automation.a", name: "A", lastTriggered: null, specs }];
@@ -377,8 +377,8 @@ console.log("Verpasste Automationen (show_missed)");
   long.setConfig({ minutes: 30 });
   long._hass = {
     states: {
-      "input_datetime.ha_letzter_stopp": { state: "2026-12-10 08:00:00" },
-      "input_datetime.ha_letzter_start": { state: "2026-12-10 22:30:00" },
+      "input_datetime.ha_last_stop": { state: "2026-12-10 08:00:00" },
+      "input_datetime.ha_last_start": { state: "2026-12-10 22:30:00" },
     },
   };
   long._items = [{ entityId: "automation.e", name: "E", lastTriggered: null, specs }];

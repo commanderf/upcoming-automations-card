@@ -14,7 +14,7 @@
 
 const CARD_TAG = "upcoming-automations-card";
 const EDITOR_TAG = "upcoming-automations-card-editor";
-const CARD_VERSION = "1.3.0";
+const CARD_VERSION = "1.3.1";
 
 /** Cache: automation-entity_id -> Config (nur erfolgreiche Abrufe) */
 const CONFIG_CACHE = new Map();
@@ -367,10 +367,10 @@ class UpcomingAutomationsCard extends HTMLElement {
       hide_recurring: cfg.hide_recurring !== false,
       show_missed: cfg.show_missed !== false,
       missed_max_hours: Number(cfg.missed_max_hours) > 0 ? Number(cfg.missed_max_hours) : 6,
-      missed_stop_entity: cfg.missed_stop_entity || "input_datetime.ha_letzter_stopp",
-      missed_start_entity: cfg.missed_start_entity || "input_datetime.ha_letzter_start",
-      missed_sunrise_entity: cfg.missed_sunrise_entity || "input_datetime.sonnenaufgang_beim_stopp",
-      missed_sunset_entity: cfg.missed_sunset_entity || "input_datetime.sonnenuntergang_beim_stopp",
+      missed_stop_entity: cfg.missed_stop_entity || "input_datetime.ha_last_stop",
+      missed_start_entity: cfg.missed_start_entity || "input_datetime.ha_last_start",
+      missed_sunrise_entity: cfg.missed_sunrise_entity || "input_datetime.sunrise_at_stop",
+      missed_sunset_entity: cfg.missed_sunset_entity || "input_datetime.sunset_at_stop",
       show_footer: cfg.show_footer !== false,
     };
     this._lastRenderSignature = "";
